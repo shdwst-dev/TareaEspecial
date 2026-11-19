@@ -1,0 +1,101 @@
+# Chatbot de información oficial de la UPQ
+
+**Tarea Especial 2 · Fundamentos de Inteligencia Artificial · 3er parcial**
+
+Sistema de recuperación y clasificación de texto con **aprendizaje supervisado** que responde
+preguntas frecuentes sobre información general y oficial de la Universidad Politécnica de
+Querétaro (UPQ). El texto se vectoriza con **TF-IDF**, se comparan al menos **dos clasificadores
+supervisados** de scikit-learn y el modelo elegido se usa en una interfaz de chat hecha con
+**Streamlit**, con *fallback* por umbral de confianza. Todo corre localmente, sin APIs
+comerciales ni servicios en la nube.
+
+> **Estado:** en construcción. Por ahora el repositorio solo tiene la estructura y la
+> documentación. Las secciones marcadas con _(pendiente)_ se completan conforme avance el código.
+
+## Equipo
+
+| Integrante | Usuario de GitHub | Rol |
+|---|---|---|
+| _(nombre)_ | _(@usuario)_ | _(ver [plan de trabajo](docs/plan_de_trabajo.md))_ |
+| _(nombre)_ | _(@usuario)_ | |
+| _(nombre)_ | _(@usuario)_ | |
+| _(nombre)_ | _(@usuario)_ | |
+| _(nombre)_ | _(@usuario)_ | |
+
+## Requisitos
+
+- Python 3.10 o superior _(versión exacta pendiente, ver [decisiones](docs/decisiones.md))_
+- Git
+
+## Instalación
+
+```bash
+git clone <URL-del-repositorio>
+cd <carpeta-del-repositorio>
+
+# Crear y activar el entorno virtual
+python -m venv .venv
+source .venv/bin/activate        # Linux / macOS
+# .venv\Scripts\activate         # Windows (PowerShell o CMD)
+
+# Instalar dependencias
+pip install -r requirements.txt
+```
+
+## Uso
+
+### 1. Generar el corpus _(pendiente)_
+
+El corpus final `data/corpus.csv` se arma uniendo los archivos de `data/intenciones/`.
+Formato y reglas en [data/README.md](data/README.md).
+
+### 2. Entrenar el modelo _(pendiente)_
+
+El entrenamiento genera los archivos del modelo en `models/`.
+Instrucciones en cuanto exista el código; ver [models/README.md](models/README.md).
+
+### 3. Levantar la interfaz _(pendiente)_
+
+```bash
+streamlit run app.py
+```
+
+## Estructura del repositorio
+
+```
+.
+├── README.md               este archivo
+├── CONTRIBUTING.md         cómo trabajar con ramas y Pull Requests
+├── requirements.txt        dependencias para replicar el entorno
+├── app.py                  (pendiente) interfaz de chat en Streamlit
+├── data/
+│   ├── README.md           formato del CSV, reglas y tablero de intenciones
+│   ├── intenciones/        un CSV por intención (cada integrante edita los suyos)
+│   └── corpus.csv          (pendiente) corpus final usado para entrenar
+├── src/                    (pendiente) código compartido: limpieza, carga de datos, modelos
+├── notebooks/              (pendiente) notebook con el ciclo de vida del modelo
+├── models/                 (pendiente) archivos del modelo entrenado (.pkl)
+└── docs/
+    ├── plan_de_trabajo.md  roles, calendario y checklist de entrega
+    └── decisiones.md       decisiones técnicas tomadas y pendientes
+```
+
+## Cumplimiento de requisitos
+
+| Requisito de la tarea | Dónde se cubre | Estado |
+|---|---|---|
+| Corpus CSV con 10–15 intenciones y ≥ 20 variantes por intención | `data/corpus.csv` | Pendiente |
+| Vectorización con TF-IDF | `notebooks/`, `src/` | Pendiente |
+| Dos algoritmos supervisados con el mismo conjunto de datos y la misma evaluación | `notebooks/` | Pendiente |
+| Comparación con F1-score y matriz de confusión, y justificación del modelo elegido | `notebooks/`, `docs/decisiones.md` | Pendiente |
+| Interfaz de chat en Streamlit con *fallback* por umbral de confianza | `app.py` | Pendiente |
+| `requirements.txt` y README con pasos para entrenar y levantar la interfaz | raíz del repositorio | En progreso |
+| Notebook `.ipynb` documentado | `notebooks/` | Pendiente |
+| Archivos del modelo entrenado (`modelo.pkl`, `vectorizador.pkl` o equivalente) | `models/` | Pendiente |
+
+## Documentación
+
+- [Plan de trabajo](docs/plan_de_trabajo.md): roles, calendario y checklist de entrega
+- [Decisiones técnicas](docs/decisiones.md): qué se decidió, qué falta y por qué
+- [Guía de contribución](CONTRIBUTING.md): flujo con ramas y Pull Requests
+- [Formato del corpus](data/README.md)

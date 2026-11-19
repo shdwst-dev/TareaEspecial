@@ -1,0 +1,21 @@
+# Dependencias del proyecto.
+# Antes de la entrega hay que fijar versiones exactas (==) con las que funcione todo,
+# sobre todo scikit-learn: los .pkl solo cargan bien con la misma versión con la que se
+# entrenaron. Ver docs/decisiones.md.
+
+# Datos y cálculo
+pandas>=2.2
+numpy>=1.26
+
+# Aprendizaje supervisado y vectorización TF-IDF
+scikit-learn>=1.5
+joblib>=1.4
+
+# Gráficas (matrices de confusión, métricas)
+matplotlib>=3.8
+
+# Interfaz de chat
+streamlit>=1.38
+
+# Notebook
+jupyter>=1.0
