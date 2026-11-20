@@ -10,8 +10,10 @@ el profesor desempata por la limpieza y la documentación del repositorio).
 
 1. Crear el repositorio en GitHub y subir este contenido a la rama `main`.
 2. Invitar a los otros 4 integrantes: *Settings → Collaborators → Add people*.
-3. Proteger `main`: *Settings → Branches → Add branch ruleset* (o *branch protection rule*)
-   con "Require a pull request before merging" y 1 aprobación.
+3. Proteger `main` (ya está hecho: regla "Proteger main" en *Settings → Rules → Rulesets*):
+   - Todo cambio entra por PR con 1 aprobación; nadie hace push directo ni force-push a `main`.
+   - Excepción: el administrador del repositorio puede hacer *merge* de sus propios PRs sin
+     aprobación (GitHub no deja que el autor apruebe su propio PR).
 4. Antes de entregar: dejar el repositorio **público**, o dar acceso de lectura al profesor.
 
 **Cada integrante:**
@@ -42,7 +44,9 @@ git commit -m "corpus: agrega 20 variantes de becas"
 git push -u origin corpus/becas
 ```
 
-5. En GitHub, abrir el PR hacia `main`, llenar la plantilla y pedir revisión a alguien del equipo.
+5. En GitHub, abrir el PR hacia `main` y llenar la plantilla. GitHub agrega automáticamente
+   como revisor a @shdwst-dev (archivo `.github/CODEOWNERS`); puedes pedir revisión a alguien
+   más del equipo si quieres.
 6. Cuando tenga 1 aprobación, hacer *merge* y borrar la rama.
 
 Si `main` avanzó mientras trabajabas, actualiza tu rama antes del merge:
