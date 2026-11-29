@@ -13,12 +13,12 @@ Cuando se tome una decisión pendiente, muévanla a "Decididas" con la fecha y e
 | D2 | Organización del corpus | **Un CSV por intención** en `data/intenciones/`, unidos en `data/corpus.csv` | 2026-11-19 | Cada quien edita solo sus archivos: no hay conflictos de merge y queda claro quién es responsable de cada intención. |
 | D3 | Repositorio y flujo | **GitHub con ramas y Pull Requests**, 1 revisión para hacer merge a `main` | 2026-11-19 | Evita pisarse cambios y deja un historial limpio, que es el criterio de desempate. |
 | D4 | Formato del corpus | Columnas `texto`, `intencion`, `respuesta`; UTF-8, separado por comas | 2026-11-19 | Son las columnas que pide la tarea (texto, intención y respuesta oficial). Detalle en [data/README.md](../data/README.md). |
+| D5 | Lista de intenciones (antes P1) | **19**: 16 de información de la UPQ + 3 de conversación. Lista en [data/README.md](../data/README.md) | 2026-11-29 | Son las del dataset base que reunió el equipo; cada una tiene respuesta oficial con fuente. La tarea pide "al menos 10–15". |
+| D6 | Intenciones de conversación (antes P12) | **Sí**: `saludo`, `despedida`, `agradecimiento` | 2026-11-29 | El chat se siente natural ("hola", "gracias") y esos mensajes no caen en el *fallback*. Su fuente es `interno` porque no son información oficial. |
+| D7 | Columna `fuente` (antes P13) | **Sí**, como cuarta columna del corpus | 2026-11-29 | Hace evidente que cada respuesta sale de información real de la UPQ (corpus = 15 % de la rúbrica). |
+| D8 | Origen del corpus | Dataset base (respuestas y fuentes) + **solo preguntas** del dataset grande, revisadas a mano | 2026-11-29 | Con 20 variantes por intención el modelo generaliza poco: entrenado con la base y probado con preguntas del dataset grande acertó 62 %. Con las preguntas agregadas, el F1 macro en validación cruzada (5 particiones, LinearSVC) subió de 0.73 a 0.79. Las respuestas del dataset grande no se usaron: hay decenas por intención, muchas evasivas y sin fuente. Detalle en [data/README.md](../data/README.md). |
 
 ## Pendientes
-
-### P1 · Lista de intenciones
-Entre 10 y 15, con responsable y fuente oficial cada una. Se registran en el tablero de
-[data/README.md](../data/README.md). Propuesta: 3 por integrante.
 
 ### P2 · Preprocesamiento del texto
 Opciones a combinar: minúsculas · quitar acentos · quitar signos de puntuación · quitar
@@ -72,14 +72,6 @@ antes de entregar (los `.pkl` dependen de la versión de scikit-learn).
 
 ### P11 · Idioma de los nombres en el código
 Español o inglés para variables y funciones. La documentación y los commits van en español.
-
-### P12 · Intenciones de conversación
-¿Agregar `saludo`, `despedida` o `agradecimiento` además de las de información oficial?
-Hacen el chat más natural, pero no cuentan como información de la universidad.
-
-### P13 · Columna de fuente en el CSV
-¿Agregar una columna `fuente` al corpus? Haría evidente que la información es real; la
-tarea solo pide texto, intención y respuesta.
 
 ### P14 · Formato de la defensa
 La rúbrica habla de "presentación o reporte". Definir si llevan diapositivas, demo en vivo o ambos.

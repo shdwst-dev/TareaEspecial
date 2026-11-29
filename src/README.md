@@ -9,7 +9,7 @@ copiar y pegar la misma lógica en varios lugares. Organización y nombres pendi
 | Responsabilidad | Usado por |
 |---|---|
 | Limpieza y normalización del texto: [`limpieza.py`](limpieza.py) | entrenamiento y `app.py` |
-| Carga del corpus, unión de `data/intenciones/` y validación de mínimos | entrenamiento y notebook |
+| Unión de `data/intenciones/` en `data/corpus.csv` y validación de reglas: [`generar_corpus.py`](generar_corpus.py) | quien edite el corpus |
 | Construcción y entrenamiento del modelo (TF-IDF + clasificador) | entrenamiento y notebook |
 
 ## Limpieza del texto
