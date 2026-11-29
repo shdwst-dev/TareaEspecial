@@ -89,22 +89,22 @@ extensiones) coinciden con la fuente y que sus preguntas están bien etiquetadas
 
 | Intención | Responsable | Variantes | Estado |
 |---|---|---|---|
-| `admision` | | 45 | Revisar |
-| `becas` | | 40 | Revisar |
-| `biblioteca_actividades` | | 45 | Revisar |
-| `calendario_escolar` | | 38 | Revisar |
-| `contacto_horarios` | | 39 | Revisar |
-| `costos_pagos` | | 27 | Revisar |
-| `estadias` | | 39 | Revisar |
-| `ingles_idiomas` | | 37 | Revisar |
-| `movilidad_intercambio` | | 36 | Revisar |
-| `oferta_educativa` | | 45 | Revisar |
-| `orientacion_vocacional` | | 45 | Revisar |
-| `reinscripcion` | | 24 | Revisar |
-| `servicio_social` | | 21 | Revisar |
-| `servicios_escolares` | | 43 | Revisar |
-| `titulacion` | | 39 | Revisar |
-| `ubicacion_transporte` | | 45 | Revisar |
+| `admision` | @shdwst-dev | 45 | Revisar |
+| `becas` | @Jennyfer-PM | 40 | Revisar |
+| `biblioteca_actividades` | @Rodrigo-Abed-Cruz-Diaz | 45 | Revisar |
+| `calendario_escolar` | @richConducted11 | 38 | Revisar |
+| `contacto_horarios` | @Rodrigo-Abed-Cruz-Diaz | 39 | Revisar |
+| `costos_pagos` | @shdwst-dev | 27 | Revisar |
+| `estadias` | @Jennyfer-PM | 39 | Revisar |
+| `ingles_idiomas` | @Rodrigo-Abed-Cruz-Diaz | 37 | Revisar |
+| `movilidad_intercambio` | @Jennyfer-PM | 36 | Revisar |
+| `oferta_educativa` | @richConducted11 | 45 | Revisar |
+| `orientacion_vocacional` | @richConducted11 | 45 | Revisar |
+| `reinscripcion` | @shdwst-dev | 24 | Revisar |
+| `servicio_social` | @Jennyfer-PM | 21 | Revisar |
+| `servicios_escolares` | @shdwst-dev | 43 | Revisar |
+| `titulacion` | @richConducted11 | 39 | Revisar |
+| `ubicacion_transporte` | @Rodrigo-Abed-Cruz-Diaz | 45 | Revisar |
 | `saludo` | — | 20 | Listo |
 | `despedida` | — | 20 | Listo |
 | `agradecimiento` | — | 20 | Listo |
