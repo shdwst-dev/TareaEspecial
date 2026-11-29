@@ -9,9 +9,21 @@ Cada pregunta tiene una **intención** (la categoría que el modelo debe predeci
 | Ruta | Qué es | Quién la edita |
 |---|---|---|
 | `intenciones/<intencion>.csv` | Variantes de pregunta de **una** intención | Solo su responsable |
-| `corpus.csv` | Corpus final: unión de todos los archivos de `intenciones/` | Se genera, no se edita a mano _(script pendiente)_ |
+| `corpus.csv` | Corpus final: unión de todos los archivos de `intenciones/` | Se genera, no se edita a mano |
 
 `corpus.csv` es un entregable de la tarea, así que se sube al repositorio.
+
+## Generar `corpus.csv`
+
+Después de editar cualquier archivo de `intenciones/`, desde la raíz del repositorio:
+
+```bash
+python -m src.generar_corpus
+```
+
+El script junta los archivos y revisa las reglas de abajo (columnas, mínimo de variantes, una
+sola respuesta por intención, sin preguntas repetidas). Si algo falla, dice qué archivo y qué
+fila corregir, y **no** genera el corpus.
 
 ## Formato de cada CSV
 
@@ -23,6 +35,7 @@ Cada pregunta tiene una **intención** (la categoría que el modelo debe predeci
 | `texto` | Una forma de hacer la pregunta, como la escribiría un usuario | `cuanto cuesta la inscripcion` |
 | `intencion` | Nombre de la intención; igual al nombre del archivo | `costos` |
 | `respuesta` | Respuesta oficial; la misma en todas las filas de la intención | _(texto tomado de la fuente oficial)_ |
+| `fuente` | De dónde sale la respuesta (URL y documento); la misma en todas las filas. `interno` en las intenciones de conversación | `https://www.upq.mx/ServiciosEstudiantiles#/ \| Trámites` |
 
 - Si un campo tiene comas o saltos de línea, va entre comillas dobles: `"Sí, la UPQ ..."`.
 - Nombre de la intención: minúsculas, sin acentos ni espacios, palabras unidas con guion
@@ -45,21 +58,53 @@ Estas reglas salen de la rúbrica (corpus = 15 %: "intenciones claras", "suficie
 4. **Intenciones que no se pisen.** Si una pregunta podría ser de dos intenciones, redefinan
    los límites entre ellas o fusiónenlas. Avisen en el grupo.
 5. **Respuestas reales.** La respuesta oficial se copia o resume de una fuente oficial de la
-   UPQ (sitio web, convocatoria, reglamento) y la fuente se anota en el tablero de abajo.
+   UPQ (sitio web, convocatoria, reglamento) y la fuente se anota en la columna `fuente`.
    No inventen datos como costos, fechas, teléfonos o requisitos.
+
+## Origen de los datos
+
+El corpus se armó el 29 de noviembre de 2026 a partir de dos archivos que reunió el equipo
+(ver D8 en [docs/decisiones.md](../docs/decisiones.md)):
+
+1. **Base:** un CSV con 19 intenciones, una respuesta oficial y su fuente por intención.
+   De ahí salen **todas las respuestas**. Se quitaron 25 preguntas que la respuesta de su
+   intención no contesta (factura, NC, estacionamiento, historia de la universidad…) y se
+   movieron 16 a la intención cuya respuesta sí las contesta (por ejemplo, "de qué trata la
+   carrera de Mecatrónica" pasó a `orientacion_vocacional`, que describe cada carrera).
+2. **Variantes extra:** de un segundo archivo con ~4,500 preguntas se tomaron **solo
+   preguntas**, nunca respuestas. Se quitaron las muletillas de plantilla ("Hola,",
+   "¿Podrías decirme si…") y los duplicados, y se revisó a mano cada pregunta para aceptar
+   solo las que la respuesta oficial sí contesta.
+3. **12 variantes escritas a mano** en `costos_pagos` y `reinscripcion`, que quedaban cerca
+   del mínimo de 20.
+
+Cada intención tiene como máximo 45 preguntas, para que ninguna domine el entrenamiento.
 
 ## Tablero de intenciones
 
-Mínimo 10–15 intenciones. Propuesta: 3 por integrante (15 en total).
-Lista final pendiente: ver P1 en [docs/decisiones.md](../docs/decisiones.md).
+19 intenciones: 16 de información de la UPQ y 3 de conversación (`saludo`, `despedida`,
+`agradecimiento`). La fuente de cada una está en la columna `fuente` de su CSV.
+**Estado "Revisar"**: el responsable confirma que los datos de la respuesta (costos, fechas,
+extensiones) coinciden con la fuente y que sus preguntas están bien etiquetadas.
 
-| Intención | Responsable | Fuente oficial (URL o documento) | Variantes | Estado |
-|---|---|---|---|---|
-| | | | 0 | Por hacer |
-| | | | 0 | Por hacer |
-| | | | 0 | Por hacer |
-
-Ideas de temas para elegir (verificar primero que haya información oficial de cada uno):
-admisión, oferta educativa, costos y cuotas, becas, calendario escolar, ubicación y cómo
-llegar, contacto, servicios escolares y trámites, reinscripción, titulación, servicio social,
-estadías o prácticas, idiomas, biblioteca, actividades deportivas y culturales.
+| Intención | Responsable | Variantes | Estado |
+|---|---|---|---|
+| `admision` | | 45 | Revisar |
+| `becas` | | 40 | Revisar |
+| `biblioteca_actividades` | | 45 | Revisar |
+| `calendario_escolar` | | 38 | Revisar |
+| `contacto_horarios` | | 39 | Revisar |
+| `costos_pagos` | | 27 | Revisar |
+| `estadias` | | 39 | Revisar |
+| `ingles_idiomas` | | 37 | Revisar |
+| `movilidad_intercambio` | | 36 | Revisar |
+| `oferta_educativa` | | 45 | Revisar |
+| `orientacion_vocacional` | | 45 | Revisar |
+| `reinscripcion` | | 24 | Revisar |
+| `servicio_social` | | 21 | Revisar |
+| `servicios_escolares` | | 43 | Revisar |
+| `titulacion` | | 39 | Revisar |
+| `ubicacion_transporte` | | 45 | Revisar |
+| `saludo` | — | 20 | Listo |
+| `despedida` | — | 20 | Listo |
+| `agradecimiento` | — | 20 | Listo |
