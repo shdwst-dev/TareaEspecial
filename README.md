@@ -47,10 +47,17 @@ pip install -r requirements.txt
 
 ## Uso
 
-### 1. Generar el corpus _(pendiente)_
+### 1. Generar el corpus
 
-El corpus final `data/corpus.csv` se arma uniendo los archivos de `data/intenciones/`.
-Formato y reglas en [data/README.md](data/README.md).
+El corpus final `data/corpus.csv` se arma uniendo los archivos de `data/intenciones/` (uno
+por intención). Ya viene generado en el repositorio; solo hace falta volver a correrlo si
+se edita algún archivo de `data/intenciones/`:
+
+```bash
+python -m src.generar_corpus
+```
+
+Formato, reglas y origen de los datos en [data/README.md](data/README.md).
 
 ### 2. Entrenar el modelo _(pendiente)_
 
@@ -87,7 +94,7 @@ streamlit run app.py
 
 | Requisito de la tarea | Dónde se cubre | Estado |
 |---|---|---|
-| Corpus CSV con 10–15 intenciones y ≥ 20 variantes por intención | `data/corpus.csv` | Pendiente |
+| Corpus CSV con 10–15 intenciones y ≥ 20 variantes por intención | `data/corpus.csv` (19 intenciones, 668 preguntas) | En revisión |
 | Vectorización con TF-IDF | `notebooks/`, `src/` | Pendiente |
 | Dos algoritmos supervisados con el mismo conjunto de datos y la misma evaluación | `notebooks/` | Pendiente |
 | Comparación con F1-score y matriz de confusión, y justificación del modelo elegido | `notebooks/`, `docs/decisiones.md` | Pendiente |
