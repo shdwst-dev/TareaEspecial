@@ -9,8 +9,9 @@ supervisados** de scikit-learn y el modelo elegido se usa en una interfaz de cha
 **Streamlit**, con *fallback* por umbral de confianza. Todo corre localmente, sin APIs
 comerciales ni servicios en la nube.
 
-> **Estado:** en construcción. Por ahora el repositorio solo tiene la estructura y la
-> documentación. Las secciones marcadas con _(pendiente)_ se completan conforme avance el código.
+> **Estado:** en construcción. Ya están el corpus (19 intenciones, 668 preguntas) y la
+> limpieza de texto compartida. Faltan el notebook, los modelos entrenados y la interfaz;
+> las secciones marcadas con _(pendiente)_ se completan conforme avance el código.
 
 ## Equipo
 
@@ -81,8 +82,10 @@ streamlit run app.py
 ├── data/
 │   ├── README.md           formato del CSV, reglas y tablero de intenciones
 │   ├── intenciones/        un CSV por intención (cada integrante edita los suyos)
-│   └── corpus.csv          (pendiente) corpus final usado para entrenar
-├── src/                    (pendiente) código compartido: limpieza, carga de datos, modelos
+│   └── corpus.csv          corpus final usado para entrenar (se genera)
+├── src/
+│   ├── limpieza.py         limpieza del texto (la misma al entrenar y en la app)
+│   └── generar_corpus.py   une data/intenciones/ en data/corpus.csv y lo valida
 ├── notebooks/              (pendiente) notebook con el ciclo de vida del modelo
 ├── models/                 (pendiente) archivos del modelo entrenado (.pkl)
 └── docs/
