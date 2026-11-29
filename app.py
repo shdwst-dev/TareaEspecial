@@ -6,7 +6,8 @@ Uso, desde la raíz del repositorio:
 Según la tarea, esta app NO entrena. Solo hace cinco cosas:
 
 1. Carga el modelo ya entrenado de models/ (una sola vez, con @st.cache_resource).
-2. Recibe la pregunta del usuario en un chat (st.chat_input / st.chat_message).
+2. Recibe la pregunta del usuario en un chat (st.chat_input) y guarda el historial en
+   st.session_state.
 3. Limpia el texto con la MISMA función que se usó al entrenar (src/limpieza.py).
 4. Aplica el fallback: si la confianza del modelo es menor que el umbral, no se arriesga
    a contestar algo equivocado y responde con un mensaje de ayuda.
@@ -16,6 +17,7 @@ La confianza es la probabilidad más alta que da predict_proba: el modelo repart
 probabilidad entre todas las intenciones y nos quedamos con la mayor.
 """
 
+import html
 from pathlib import Path
 
 import joblib
@@ -31,7 +33,8 @@ CARPETA_MODELOS = RAIZ / "models"
 ARCHIVO_CORPUS = RAIZ / "data" / "corpus.csv"
 
 # Umbral de confianza para el fallback. Valor provisional: Jenny lo define en la
-# evaluación (issue #10) y aquí solo se cambia este número. Con 19 intenciones la
+# evaluación (issue #10) y aquí solo se cambia este número. Es el valor con el que arranca
+# el slider de la barra lateral, que permite moverlo en vivo durante la defensa. Con 19 intenciones la
 # probabilidad se reparte mucho: con el modelo provisional "hola" sale con ~0.38 y una
 # pregunta fuera de tema ("capital de Francia") con ~0.18, por eso 0.5 era demasiado alto.
 UMBRAL = 0.3
@@ -111,26 +114,64 @@ def mensaje_fallback():
     )
 
 
-def responder(pregunta, modelo, vectorizador, respuestas):
-    """Regresa un diccionario con la respuesta y los datos para la barra lateral."""
+def responder(pregunta, modelo, vectorizador, respuestas, umbral):
+    """Regresa la respuesta oficial de la intención predicha, o el fallback si la confianza es baja."""
     limpia = limpiar_texto(pregunta)
     if not limpia:
         # Solo signos o espacios: no hay nada que clasificar.
-        return {"respuesta": mensaje_fallback(), "intencion": None, "confianza": 0.0, "fallback": True}
+        return mensaje_fallback()
 
     intencion, confianza = predecir(modelo, vectorizador, limpia)
-    if confianza < UMBRAL or intencion not in respuestas:
-        return {"respuesta": mensaje_fallback(), "intencion": intencion, "confianza": confianza, "fallback": True}
-    return {"respuesta": respuestas[intencion], "intencion": intencion, "confianza": confianza, "fallback": False}
+    if confianza < umbral or intencion not in respuestas:
+        return mensaje_fallback()
+    return respuestas[intencion]
 
 
 # ── Interfaz ─────────────────────────────────────────────────────────────────
 
-st.set_page_config(page_title="Chatbot UPQ", page_icon="🎓")
-st.title("Chatbot de información de la UPQ")
-st.caption("Pregunta sobre admisión, becas, transporte, inglés, titulación y más.")
+BIENVENIDA = (
+    "¡Hola! Te doy la bienvenida.\n\n"
+    "Soy el Asistente Virtual UPQ. Puedo orientarte sobre admisión, carreras, becas, "
+    "costos, transporte, inglés, titulación y otros trámites. ¿Qué te gustaría saber?"
+)
 
-modelo, vectorizador, nombre_modelo = cargar_modelo()
+# Estilo sencillo: cada mensaje es un recuadro gris, sin íconos ni barra superior.
+ESTILO = """
+<style>
+/* Tipografía del sistema (parecida a Inter del diseño); no se descarga nada de internet. */
+html, body, [class*="st-"], .mensaje, h1 {
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+}
+[data-testid="stHeading"] h1, [data-testid="stHeading"] h1 * {
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif !important;
+    color: #000; font-weight: 700; letter-spacing: -0.01em;
+}
+header[data-testid="stHeader"] { background: transparent; }
+[data-testid="stToolbar"], [data-testid="stDecoration"],
+[data-testid="stSliderThumbValue"], [data-testid="stSliderTickBar"] { display: none; }
+.mensaje {
+    background: #f0f2f6;
+    border-radius: 4px;
+    padding: 0.9rem 1.3rem;
+    margin-bottom: 1.2rem;
+    color: #31333f;
+    line-height: 1.6;
+}
+</style>
+"""
+
+
+def mostrar_mensaje(texto):
+    """Dibuja un mensaje como recuadro gris. Se escapa el texto para que el HTML del usuario no se ejecute."""
+    parrafos = html.escape(texto).replace("\n", "<br>")
+    st.markdown(f'<div class="mensaje">{parrafos}</div>', unsafe_allow_html=True)
+
+
+st.set_page_config(page_title="Asistente Virtual UPQ", page_icon="🎓")
+st.markdown(ESTILO, unsafe_allow_html=True)
+st.title("Asistente Virtual UPQ")
+
+modelo, vectorizador, _ = cargar_modelo()
 if modelo is None:
     st.error(
         "No encontré un modelo en `models/`. Entrena el modelo (notebook) o crea uno "
@@ -139,37 +180,19 @@ if modelo is None:
     st.stop()
 respuestas = cargar_respuestas()
 
+# Barra lateral: solo el umbral. Moverlo permite mostrar en la defensa qué pasa si sube o baja.
+with st.sidebar:
+    valor_actual = st.session_state.get("umbral", UMBRAL)
+    umbral = st.slider(f"Umbral de confianza ({valor_actual:.2f})", 0.0, 1.0, UMBRAL, 0.01, key="umbral")
+
 # El historial vive en st.session_state para no perderse cuando Streamlit vuelve a correr el script.
 if "historial" not in st.session_state:
-    st.session_state.historial = [
-        {"rol": "assistant", "texto": "¡Hola! Soy el chatbot de la UPQ. ¿En qué te puedo ayudar?"}
-    ]
+    st.session_state.historial = [BIENVENIDA]
 
-pregunta = st.chat_input("Escribe tu pregunta")
+pregunta = st.chat_input("Escribe tu pregunta sobre la UPQ...")
 if pregunta:
-    resultado = responder(pregunta, modelo, vectorizador, respuestas)
-    st.session_state.historial.append({"rol": "user", "texto": pregunta})
-    st.session_state.historial.append({"rol": "assistant", "texto": resultado["respuesta"]})
-    st.session_state.ultimo = resultado
+    st.session_state.historial.append(pregunta)
+    st.session_state.historial.append(responder(pregunta, modelo, vectorizador, respuestas, umbral))
 
 for mensaje in st.session_state.historial:
-    with st.chat_message(mensaje["rol"]):
-        st.write(mensaje["texto"])
-
-# Barra lateral: ayuda a explicar en la defensa qué decidió el modelo y por qué.
-with st.sidebar:
-    st.header("¿Qué entendió el modelo?")
-    ultimo = st.session_state.get("ultimo")
-    if ultimo is None:
-        st.write("Escribe una pregunta para ver la intención predicha y la confianza.")
-    else:
-        st.markdown(f"**Intención predicha:** `{ultimo['intencion'] or '—'}`")
-        st.metric("Confianza", f"{ultimo['confianza']:.0%}")
-        st.progress(ultimo["confianza"])
-        if ultimo["fallback"]:
-            st.warning(f"Confianza menor que el umbral ({UMBRAL:.0%}): se usó el fallback.")
-        else:
-            st.success(f"Confianza mayor o igual que el umbral ({UMBRAL:.0%}): se dio la respuesta oficial.")
-    st.divider()
-    st.caption(f"Umbral de confianza: {UMBRAL:.0%}")
-    st.caption(f"Modelo: {nombre_modelo}")
+    mostrar_mensaje(mensaje)
