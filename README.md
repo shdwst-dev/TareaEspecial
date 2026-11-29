@@ -16,11 +16,14 @@ comerciales ni servicios en la nube.
 
 | Integrante | Usuario de GitHub | Rol |
 |---|---|---|
-| _(nombre)_ | _(@usuario)_ | _(ver [plan de trabajo](docs/plan_de_trabajo.md))_ |
-| _(nombre)_ | _(@usuario)_ | |
-| _(nombre)_ | _(@usuario)_ | |
-| _(nombre)_ | _(@usuario)_ | |
-| _(nombre)_ | _(@usuario)_ | |
+| Karol Iván | [shdwst-dev](https://github.com/shdwst-dev) | Coordinación y corpus |
+| Ricardo | [richConducted11](https://github.com/richConducted11) | Modelos: TF-IDF y clasificadores |
+| Jenny | [Jennyfer-PM](https://github.com/Jennyfer-PM) | Evaluación y métricas |
+| Rodrigo | [Rodrigo-Abed-Cruz-Diaz](https://github.com/Rodrigo-Abed-Cruz-Diaz) | Interfaz y *fallback* |
+
+Las tareas de cada quien están en los
+[Issues del repositorio](https://github.com/shdwst-dev/TareaEspecial/issues); el reparto
+completo y el calendario, en el [plan de trabajo](docs/plan_de_trabajo.md).
 
 ## Requisitos
 

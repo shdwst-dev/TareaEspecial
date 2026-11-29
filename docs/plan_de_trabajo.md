@@ -1,6 +1,8 @@
 # Plan de trabajo
 
-> Propuesta inicial. Ajusten roles y fechas en la primera reunión y actualicen este archivo.
+> Equipo de 4. Roles y calendario acordados el 29 de noviembre de 2026. Cada tarea es un
+> [Issue](https://github.com/shdwst-dev/TareaEspecial/issues) asignado a su responsable,
+> con lo que hay que hacer, para cuándo y cuándo se considera terminada.
 
 ## Fechas clave
 
@@ -22,33 +24,34 @@ Premio según la rúbrica: 1er lugar exento del examen del 3er parcial, 2do luga
 | Interfaz y lógica de respuesta | 20 % | Chat fluido, intención predicha → respuesta oficial correcta, *fallback* adecuado |
 | Explicación y defensa | 10 % | Dominio total: por qué ese algoritmo y cómo se aplicaron los conceptos del curso |
 
-## Roles (propuesta)
+## Roles
 
-Todos trabajan en el corpus y todos deben poder defender el proyecto completo; los roles
+Todos revisan el corpus y todos deben poder defender el proyecto completo; los roles
 indican quién es responsable de que cada parte quede terminada.
 
-| Rol | Responsable | Entregables | Criterio de la rúbrica |
-|---|---|---|---|
-| Coordinación e integración | _(nombre)_ | Repo en GitHub, revisión de PRs, unión y validación del corpus, README final, checklist de entrega | Desempate |
-| Corpus y preprocesamiento | _(nombre)_ | Calidad del corpus completo, limpieza del texto | Corpus 15 % |
-| Vectorización y modelos | _(nombre)_ | TF-IDF, entrenamiento de los dos algoritmos, archivos `.pkl` | Modelo 35 % |
-| Evaluación y notebook | _(nombre)_ | Métricas, matrices de confusión, análisis de errores, notebook documentado | Evaluación 20 % |
-| Interfaz y *fallback* | _(nombre)_ | `app.py` en Streamlit, lógica y umbral de *fallback* | Interfaz 20 % |
-| **Todos** | — | 3 intenciones cada quien (≥ 20 variantes + respuesta oficial con fuente), revisar PRs, preparar la defensa | Defensa 10 % |
+| Rol | Responsable | Entregables | Criterio de la rúbrica | Issue |
+|---|---|---|---|---|
+| Coordinación y corpus | Karol Iván | Revisión y merge de PRs, corpus final, `requirements.txt` con versiones fijas, README final, prueba en limpio, entrega | Corpus 15 % · desempate | [#12](https://github.com/shdwst-dev/TareaEspecial/issues/12) |
+| Modelos | Ricardo | Notebook: carga, limpieza, TF-IDF, dos algoritmos con la misma partición, `.pkl` | Modelo 35 % | [#9](https://github.com/shdwst-dev/TareaEspecial/issues/9) |
+| Evaluación | Jenny | Notebook: métricas, matrices de confusión, análisis de errores, modelo elegido, umbral del *fallback* | Evaluación 20 % | [#10](https://github.com/shdwst-dev/TareaEspecial/issues/10) |
+| Interfaz | Rodrigo | `app.py` en Streamlit con *fallback* por umbral | Interfaz 20 % | [#11](https://github.com/shdwst-dev/TareaEspecial/issues/11) |
+| **Todos** | — | Revisar 4 intenciones cada quien ([#5](https://github.com/shdwst-dev/TareaEspecial/issues/5)–[#8](https://github.com/shdwst-dev/TareaEspecial/issues/8)), revisar PRs, preparar la defensa ([#13](https://github.com/shdwst-dev/TareaEspecial/issues/13)) | Defensa 10 % | |
 
-## Calendario (propuesta)
+## Calendario
 
-| Fechas | Hito |
-|---|---|
-| Jue 19 – Vie 20 nov | Repositorio en GitHub con los 5 integrantes. Roles asignados. Lista de intenciones con responsable y fuente (P1). |
-| Sáb 21 – Mar 24 nov | Corpus: cada quien termina sus 3 intenciones. Decidir preprocesamiento, algoritmos y evaluación (P2–P5). |
-| Mié 25 nov | Corpus v1 congelado: `data/corpus.csv` generado y validado. |
-| Mié 25 – Vie 27 nov | Limpieza, TF-IDF, dos modelos y métricas. App funcionando con un modelo provisional. |
-| Sáb 28 – Dom 29 nov | Modelo final elegido y justificado. `.pkl` finales. Umbral de *fallback* ajustado. Notebook y README completos. |
-| Lun 30 nov | Prueba de entrega: clonar el repo en una computadora limpia y seguir el README paso a paso. Fijar versiones en `requirements.txt`. |
-| **Mar 1 dic, antes de las 11:00** | Entrega en Classroom. |
-| Mié 2 dic | Ensayo de la defensa. |
-| Jue 3 / Vie 4 dic | Revisión presencial. |
+| Cuándo | Hito | Quién |
+|---|---|---|
+| Dom 29 nov | Merge del corpus base y de la documentación. Acordar formato de los `.pkl` (P8). Arrancar notebook y `app.py` con un modelo provisional. | Karol · Ricardo · Rodrigo |
+| **Lun 30 nov, 10:00** | Revisiones del corpus en PR (4 intenciones cada quien). | Todos |
+| Lun 30 nov, 11:00 | Corpus final: merge de revisiones y `data/corpus.csv` regenerado. | Karol |
+| Lun 30 nov, 14:00 | Notebook con los dos modelos entrenados con el corpus final y `.pkl` en `models/`. | Ricardo |
+| Lun 30 nov, 17:00 | Umbral del *fallback* elegido y comunicado. | Jenny |
+| Lun 30 nov, 18:00 | Evaluación completa en el notebook: métricas, matrices, interpretación, modelo elegido. | Jenny |
+| Lun 30 nov, 19:00 | `app.py` con el modelo final y el umbral. | Rodrigo |
+| Lun 30 nov, 22:00 | Versiones fijas en `requirements.txt`, README final, prueba en limpio y entrega en Classroom. | Karol |
+| **Mar 1 dic, 11:00** | Límite de entrega (no dejarlo para esta mañana). | — |
+| Mié 2 dic | Ensayo de la defensa. | Todos |
+| Jue 3 / Vie 4 dic | Revisión presencial. | Todos |
 
 ## Checklist de entrega
 
@@ -60,7 +63,7 @@ indican quién es responsable de que cada parte quede terminada.
 - [ ] Archivos del modelo entrenado en `models/` (ej. `modelo.pkl`, `vectorizador.pkl`).
 - [ ] `app.py` en Streamlit: solo carga el modelo, recibe el input, aplica el *fallback* y responde.
 - [ ] `data/corpus.csv` final con columnas de texto, intención y respuesta oficial.
-- [ ] Sección "Equipo" del README con los 5 integrantes.
+- [ ] Sección "Equipo" del README con los 4 integrantes y sus nombres completos.
 - [ ] Liga entregada en Classroom mencionando a todos los integrantes.
 
 ## Preparación para la defensa

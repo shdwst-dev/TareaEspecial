@@ -9,7 +9,7 @@ el profesor desempata por la limpieza y la documentación del repositorio).
 **Quien crea el repositorio:**
 
 1. Crear el repositorio en GitHub y subir este contenido a la rama `main`.
-2. Invitar a los otros 4 integrantes: *Settings → Collaborators → Add people*.
+2. Invitar a los otros 3 integrantes: *Settings → Collaborators → Add people*.
 3. Proteger `main` (ya está hecho: regla "Proteger main" en *Settings → Rules → Rulesets*):
    - Todo cambio entra por PR con 1 aprobación; nadie hace push directo ni force-push a `main`.
    - Excepción: el administrador del repositorio puede hacer *merge* de sus propios PRs sin
@@ -27,6 +27,10 @@ pip install -r requirements.txt
 ```
 
 ## Flujo de trabajo
+
+Tu tarea está en los [Issues que tienes asignados](https://github.com/shdwst-dev/TareaEspecial/issues/assigned/@me):
+cada uno dice qué hacer, para cuándo y cuándo está terminado. Al abrir tu PR escribe
+`Closes #<número del Issue>` en la descripción para que se cierre solo al hacer merge.
 
 ```bash
 # 1. Partir siempre de main actualizado
