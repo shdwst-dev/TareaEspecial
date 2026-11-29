@@ -8,9 +8,29 @@ copiar y pegar la misma lógica en varios lugares. Organización y nombres pendi
 
 | Responsabilidad | Usado por |
 |---|---|
-| Limpieza y normalización del texto | entrenamiento y `app.py` |
+| Limpieza y normalización del texto: [`limpieza.py`](limpieza.py) | entrenamiento y `app.py` |
 | Carga del corpus, unión de `data/intenciones/` y validación de mínimos | entrenamiento y notebook |
 | Construcción y entrenamiento del modelo (TF-IDF + clasificador) | entrenamiento y notebook |
+
+## Limpieza del texto
+
+`limpiar_texto()` pasa a minúsculas, quita acentos (conserva la ñ), quita signos de
+puntuación y espacios de más. Los números se conservan. Para ver ejemplos de antes y después:
+
+```bash
+python -m src.limpieza
+```
+
+Desde el notebook (que está en `notebooks/`) hay que agregar la raíz del repositorio al
+`sys.path` antes de importar:
+
+```python
+import sys
+sys.path.append("..")
+from src.limpieza import limpiar_texto
+```
+
+`app.py` está en la raíz, así que basta con `from src.limpieza import limpiar_texto`.
 
 ## Reglas importantes
 
