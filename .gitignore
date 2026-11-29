@@ -39,5 +39,9 @@ GEMINI.md
 .continue/
 .github/copilot-instructions.md
 
+# ── Modelo provisional para probar la app (no es entregable) ──
+models/provisional.pkl
+borrador_modelo.py
+
 # ── Ojo: NO ignorar models/*.pkl ni data/corpus.csv ────
 # Son entregables de la tarea y deben subirse al repositorio.
