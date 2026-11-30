@@ -1,8 +1,8 @@
 # `src/` — código compartido
 
 Aquí va el código que usan a la vez el notebook, el entrenamiento y la app, para no
-copiar y pegar la misma lógica en varios lugares. Organización y nombres pendientes
-(ver P9 en [docs/decisiones.md](../docs/decisiones.md)).
+copiar y pegar la misma lógica en varios lugares. El entrenamiento vive en el
+notebook y el código compartido en este paquete.
 
 ## Qué se espera aquí
 
