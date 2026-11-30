@@ -1,21 +1,21 @@
-# Dependencias del proyecto.
-# Antes de la entrega hay que fijar versiones exactas (==) con las que funcione todo,
-# sobre todo scikit-learn: los .pkl solo cargan bien con la misma versión con la que se
-# entrenaron. Ver docs/decisiones.md.
+# Dependencias del proyecto, con las versiones exactas con las que se entrenó el modelo y se
+# probó todo (Python 3.14.6). Importante: el archivo models/modelo.pkl solo carga bien con la
+# misma versión de scikit-learn con la que se entrenó (1.9.0). Si instalas otra, vuelve a
+# entrenar corriendo el notebook (ver README). Python mínimo: 3.11.
 
 # Datos y cálculo
-pandas>=2.2
-numpy>=1.26
+pandas==3.0.3
+numpy==2.4.6
 
 # Aprendizaje supervisado y vectorización TF-IDF
-scikit-learn>=1.5
-joblib>=1.4
+scikit-learn==1.9.0
+joblib==1.5.3
 
 # Gráficas (matrices de confusión, métricas)
-matplotlib>=3.8
+matplotlib==3.11.0
 
 # Interfaz de chat
-streamlit>=1.38
+streamlit==1.58.0
 
 # Notebook
-jupyter>=1.0
+notebook==7.5.7

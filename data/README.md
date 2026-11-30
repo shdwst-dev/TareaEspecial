@@ -66,7 +66,7 @@ Estas reglas salen de la rúbrica (corpus = 15 %: "intenciones claras", "suficie
 El corpus se armó el 29 de noviembre de 2026 a partir de dos archivos que reunió el equipo
 (ver D8 en [docs/decisiones.md](../docs/decisiones.md)):
 
-1. **Base:** un CSV con 19 intenciones, una respuesta oficial y su fuente por intención.
+1. **Base:** un CSV con 19 intenciones (todas menos `fuera_de_tema`), una respuesta oficial y su fuente por intención.
    De ahí salen **todas las respuestas**. Se quitaron 25 preguntas que la respuesta de su
    intención no contesta (factura, NC, estacionamiento, historia de la universidad…) y se
    movieron 16 a la intención cuya respuesta sí las contesta (por ejemplo, "de qué trata la
@@ -78,33 +78,38 @@ El corpus se armó el 29 de noviembre de 2026 a partir de dos archivos que reuni
 3. **12 variantes escritas a mano** en `costos_pagos` y `reinscripcion`, que quedaban cerca
    del mínimo de 20.
 
-Cada intención tiene como máximo 45 preguntas, para que ninguna domine el entrenamiento.
+Las intenciones de la UPQ tienen como máximo 57 preguntas, para que ninguna domine el entrenamiento; `fuera_de_tema` tiene más porque las preguntas ajenas son más variadas.
 
 ## Tablero de intenciones
 
-19 intenciones: 16 de información de la UPQ y 3 de conversación (`saludo`, `despedida`,
-`agradecimiento`). La fuente de cada una está en la columna `fuente` de su CSV.
+20 intenciones: 16 de información de la UPQ, 3 de conversación (`saludo`, `despedida`,
+`agradecimiento`) y 1 de preguntas ajenas (`fuera_de_tema`). La fuente de cada una está en la columna `fuente` de su CSV.
 **Estado "Revisar"**: el responsable confirma que los datos de la respuesta (costos, fechas,
 extensiones) coinciden con la fuente y que sus preguntas están bien etiquetadas.
 
 | Intención | Responsable | Variantes | Estado |
 |---|---|---|---|
-| `admision` | @shdwst-dev | 37 | Revisar |
-| `becas` | @Jennyfer-PM | 40 | Revisar |
-| `biblioteca_actividades` | @Rodrigo-Abed-Cruz-Diaz | 40 | Revisar |
-| `calendario_escolar` | @richConducted11 | 38 | Revisar |
-| `contacto_horarios` | @Rodrigo-Abed-Cruz-Diaz | 35 | Revisar |
-| `costos_pagos` | @shdwst-dev | 23 | Revisar |
-| `estadias` | @Jennyfer-PM | 39 | Revisar |
-| `ingles_idiomas` | @Rodrigo-Abed-Cruz-Diaz | 24 | Revisar |
-| `movilidad_intercambio` | @Jennyfer-PM | 36 | Revisar |
+| `admision` | @shdwst-dev | 45 | Revisar |
+| `becas` | @Jennyfer-PM | 45 | Revisar |
+| `biblioteca_actividades` | @Rodrigo-Abed-Cruz-Diaz | 50 | Revisar |
+| `calendario_escolar` | @richConducted11 | 52 | Revisar |
+| `contacto_horarios` | @Rodrigo-Abed-Cruz-Diaz | 33 | Revisar |
+| `costos_pagos` | @shdwst-dev | 41 | Revisar |
+| `estadias` | @Jennyfer-PM | 34 | Revisar |
+| `ingles_idiomas` | @Rodrigo-Abed-Cruz-Diaz | 32 | Revisar |
+| `movilidad_intercambio` | @Jennyfer-PM | 32 | Revisar |
 | `oferta_educativa` | @richConducted11 | 45 | Revisar |
 | `orientacion_vocacional` | @richConducted11 | 45 | Revisar |
 | `reinscripcion` | @shdwst-dev | 24 | Revisar |
-| `servicio_social` | @Jennyfer-PM | 21 | Revisar |
+| `servicio_social` | @Jennyfer-PM | 33 | Revisar |
 | `servicios_escolares` | @shdwst-dev | 38 | Revisar |
-| `titulacion` | @richConducted11 | 38 | Revisar |
-| `ubicacion_transporte` | @Rodrigo-Abed-Cruz-Diaz | 43 | Revisar |
-| `saludo` | — | 20 | Listo |
-| `despedida` | — | 20 | Listo |
-| `agradecimiento` | — | 20 | Listo |
+| `titulacion` | @richConducted11 | 45 | Revisar |
+| `ubicacion_transporte` | @Rodrigo-Abed-Cruz-Diaz | 57 | Revisar |
+| `saludo` | — | 27 | Listo |
+| `despedida` | — | 26 | Listo |
+| `agradecimiento` | — | 26 | Listo |
+| `fuera_de_tema` | — | 73 | Listo |
+
+## Intención `fuera_de_tema`
+
+Son 73 preguntas que **no** son de la UPQ (clima, recetas, cultura general, trámites de otras instituciones, insultos…), varias con palabras de la universidad a propósito ("cuánto cuesta un celular", "a qué hora cierra el oxxo"). Sirven para que el modelo aprenda a no meter cualquier pregunta ajena en un tema de la UPQ. Su respuesta es un mensaje genérico que dice de qué temas sí puede hablar. Las preguntas con las que se **evalúa** el *fallback* (34, en el notebook) son otras y no están en el corpus.

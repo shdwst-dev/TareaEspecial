@@ -5,7 +5,7 @@ Uso, desde la raíz del repositorio:
 
 Según la tarea, esta app NO entrena. Solo hace cinco cosas:
 
-1. Carga el modelo ya entrenado de models/ (una sola vez, con @st.cache_resource).
+1. Carga el modelo ya entrenado de models/modelo.pkl (una sola vez, con @st.cache_resource).
 2. Recibe la pregunta del usuario en un chat (st.chat_input) y guarda el historial en
    st.session_state.
 3. Limpia el texto con la MISMA función que se usó al entrenar (src/limpieza.py).
@@ -17,7 +17,6 @@ La confianza es la probabilidad más alta que da predict_proba: el modelo repart
 probabilidad entre todas las intenciones y nos quedamos con la mayor.
 """
 
-import html
 from pathlib import Path
 
 import joblib
@@ -29,43 +28,19 @@ from src.limpieza import limpiar_texto
 # ── Configuración ────────────────────────────────────────────────────────────
 
 RAIZ = Path(__file__).resolve().parent
-CARPETA_MODELOS = RAIZ / "models"
-ARCHIVO_CORPUS = RAIZ / "data" / "corpus.csv"
+ARCHIVO_MODELO = RAIZ / "models" / "modelo.pkl"  # Pipeline de scikit-learn: TF-IDF + clasificador
+ARCHIVO_CORPUS = RAIZ / "data" / "corpus.csv"    # de aquí salen las respuestas oficiales
 
-# Umbral de confianza para el fallback. Valor provisional: Jenny lo define en la
-# evaluación (issue #10) y aquí solo se cambia este número. Es el valor con el que arranca
-# el slider de la barra lateral, que permite moverlo en vivo durante la defensa. Con 19 intenciones la
-# probabilidad se reparte mucho: con el modelo provisional "hola" sale con ~0.38 y una
-# pregunta fuera de tema ("capital de Francia") con ~0.18, por eso 0.5 era demasiado alto.
-UMBRAL = 0.4
+# Umbral de confianza del fallback. Se eligió en la evaluación del notebook y con pruebas de preguntas
+# ajenas (ver D14 en docs/decisiones.md): con 0.6 el modelo no respondió ninguna de 18 preguntas que no son
+# de la UPQ, a cambio de mandar al fallback ~12 % de las preguntas válidas. Con 0.4 respondía 6 de las 18.
+# Es el valor con el que arranca el slider de la barra lateral, que permite moverlo en vivo.
+UMBRAL = 0.6
 
-# Archivos del modelo, en orden de preferencia (formato pendiente, ver P8 en docs/decisiones.md):
-#   a) modelo.pkl + vectorizador.pkl  -> clasificador y TF-IDF guardados por separado
-#   b) modelo.pkl solo                -> un Pipeline de scikit-learn (TF-IDF + clasificador)
-#   c) provisional.pkl                -> Pipeline de prueba de borrador_modelo.py (no se sube)
-ARCHIVO_MODELO = CARPETA_MODELOS / "modelo.pkl"
-ARCHIVO_VECTORIZADOR = CARPETA_MODELOS / "vectorizador.pkl"
-ARCHIVO_PROVISIONAL = CARPETA_MODELOS / "provisional.pkl"
+# Temas de ejemplo que se sugieren en el fallback (una lista corta: la completa sería un muro de texto).
+TEMAS = "admisión, becas, costos, reinscripción, servicio social, titulación, estadías, inglés, calendario, ubicación y contacto"
 
-# Nombres legibles de las intenciones de información, para sugerir temas en el fallback.
-TEMAS = {
-    "admision": "admisión",
-    "becas": "becas",
-    "biblioteca_actividades": "biblioteca, deportes y cultura",
-    "calendario_escolar": "calendario escolar",
-    "contacto_horarios": "teléfonos y contacto",
-    "costos_pagos": "costos y pagos",
-    "estadias": "estadías",
-    "ingles_idiomas": "inglés",
-    "movilidad_intercambio": "movilidad e intercambio",
-    "oferta_educativa": "carreras y posgrados",
-    "orientacion_vocacional": "orientación vocacional",
-    "reinscripcion": "reinscripción",
-    "servicio_social": "servicio social",
-    "servicios_escolares": "servicios escolares",
-    "titulacion": "titulación",
-    "ubicacion_transporte": "ubicación y transporte",
-}
+INTENCION_AJENA = "fuera_de_tema"  # intención del corpus para preguntas que no son de la UPQ
 
 # Contacto oficial (directorio de upq.mx) para cuando el chatbot no entiende la pregunta.
 CONTACTO = "el conmutador 442 101 9000 o el correo comunicacion@upq.mx"
@@ -73,126 +48,154 @@ CONTACTO = "el conmutador 442 101 9000 o el correo comunicacion@upq.mx"
 
 # ── Carga (una sola vez por sesión del servidor) ─────────────────────────────
 
+# st.cache_resource guarda lo cargado en memoria para no leer el archivo en cada mensaje. Para que
+# se vuelva a cargar cuando se reentrena el modelo o cambia el corpus, se le pasa la fecha de
+# modificación del archivo: si cambia, Streamlit lo trata como una carga nueva.
+
 @st.cache_resource
+def _cargar_modelo(fecha_archivo):
+    return joblib.load(ARCHIVO_MODELO)
+
+
 def cargar_modelo():
-    """Carga el modelo de models/. Regresa (modelo, vectorizador o None, nombre del archivo)."""
-    if ARCHIVO_MODELO.exists() and ARCHIVO_VECTORIZADOR.exists():
-        return joblib.load(ARCHIVO_MODELO), joblib.load(ARCHIVO_VECTORIZADOR), "modelo.pkl + vectorizador.pkl"
-    if ARCHIVO_MODELO.exists():
-        return joblib.load(ARCHIVO_MODELO), None, "modelo.pkl"
-    if ARCHIVO_PROVISIONAL.exists():
-        return joblib.load(ARCHIVO_PROVISIONAL), None, "provisional.pkl (de prueba)"
-    return None, None, None
+    """Carga models/modelo.pkl. Regresa None si el archivo no existe."""
+    if not ARCHIVO_MODELO.exists():
+        return None
+    return _cargar_modelo(ARCHIVO_MODELO.stat().st_mtime)
 
 
 @st.cache_resource
-def cargar_respuestas():
-    """Diccionario intención -> respuesta oficial, tomado del corpus (una respuesta por intención)."""
+def _cargar_respuestas(fecha_archivo):
     corpus = pd.read_csv(ARCHIVO_CORPUS, encoding="utf-8", dtype=str)
     return corpus.drop_duplicates("intencion").set_index("intencion")["respuesta"].to_dict()
 
 
+def cargar_respuestas():
+    """Diccionario intención -> respuesta oficial, tomado del corpus. Regresa None si falta data/corpus.csv."""
+    if not ARCHIVO_CORPUS.exists():
+        return None
+    return _cargar_respuestas(ARCHIVO_CORPUS.stat().st_mtime)
+
+
 # ── Lógica de respuesta ──────────────────────────────────────────────────────
 
-def predecir(modelo, vectorizador, texto_limpio):
+def predecir(modelo, texto_limpio):
     """Regresa (intención más probable, confianza entre 0 y 1)."""
-    entrada = [texto_limpio]
-    if vectorizador is not None:
-        # Modelo y vectorizador separados: primero se convierte el texto a TF-IDF.
-        entrada = vectorizador.transform(entrada)
-    probabilidades = modelo.predict_proba(entrada)[0]
+    probabilidades = modelo.predict_proba([texto_limpio])[0]
     indice = probabilidades.argmax()
     return modelo.classes_[indice], float(probabilidades[indice])
 
 
 def mensaje_fallback():
-    temas = ", ".join(TEMAS.values())
     return (
         "Perdón, no entendí tu pregunta o no tengo información oficial sobre eso. "
-        f"Puedo ayudarte con: {temas}. Intenta escribirla de otra forma, "
+        f"Puedo ayudarte con temas como {TEMAS}. "
+        "Escribe la pregunta completa (no recuerdo los mensajes anteriores) "
         f"o comunícate a la UPQ por {CONTACTO}."
     )
 
 
-def responder(pregunta, modelo, vectorizador, respuestas, umbral):
-    """Regresa la respuesta oficial de la intención predicha, o el fallback si la confianza es baja."""
+def responder(pregunta, modelo, respuestas, umbral):
+    """Regresa (respuesta, intención predicha, confianza).
+
+    La respuesta es la oficial de la intención predicha, o el fallback si la confianza es
+    menor que el umbral. La intención y la confianza se devuelven para mostrarlas en la
+    barra lateral.
+    """
     limpia = limpiar_texto(pregunta)
     if not limpia:
         # Solo signos o espacios: no hay nada que clasificar.
-        return mensaje_fallback()
+        return mensaje_fallback(), None, 0.0
 
-    intencion, confianza = predecir(modelo, vectorizador, limpia)
-    if confianza < umbral or intencion not in respuestas:
-        return mensaje_fallback()
-    return respuestas[intencion]
+    intencion, confianza = predecir(modelo, limpia)
+    # Una pregunta clasificada como fuera de tema recibe siempre el mismo mensaje que el fallback.
+    if confianza < umbral or intencion == INTENCION_AJENA or intencion not in respuestas:
+        return mensaje_fallback(), intencion, confianza
+    return respuestas[intencion], intencion, confianza
 
 
 # ── Interfaz ─────────────────────────────────────────────────────────────────
 
 BIENVENIDA = (
-    "¡Hola! Te doy la bienvenida.\n\n"
-    "Soy el Asistente Virtual UPQ. Puedo orientarte sobre admisión, carreras, becas, "
-    "costos, transporte, inglés, titulación y otros trámites. ¿Qué te gustaría saber?"
+    "¡Hola! Te doy la bienvenida. Soy el Asistente Virtual UPQ. "
+    "Puedo orientarte sobre admisión, carreras, becas, costos, transporte, inglés, "
+    "titulación y otros trámites. ¿Qué te gustaría saber?"
 )
 
-# Estilo sencillo: cada mensaje es un recuadro gris, sin íconos ni barra superior.
-ESTILO = """
-<style>
-/* Tipografía del sistema (parecida a Inter del diseño); no se descarga nada de internet. */
-html, body, [class*="st-"], .mensaje, h1 {
-    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
-}
-[data-testid="stHeading"] h1, [data-testid="stHeading"] h1 * {
-    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif !important;
-    color: #000; font-weight: 700; letter-spacing: -0.01em;
-}
-header[data-testid="stHeader"] { background: transparent; }
-[data-testid="stToolbar"], [data-testid="stDecoration"],
-[data-testid="stSliderThumbValue"], [data-testid="stSliderTickBar"] { display: none; }
-.mensaje {
-    background: #f0f2f6;
-    border-radius: 4px;
-    padding: 0.9rem 1.3rem;
-    margin-bottom: 1.2rem;
-    color: #31333f;
-    line-height: 1.6;
-}
-</style>
-"""
+# Preguntas de ejemplo: botones de la barra lateral que mandan la pregunta al chat con un clic.
+EJEMPLOS = [
+    "¿Cuánto cuesta la reinscripción?",
+    "¿Cómo solicito una beca?",
+    "¿Dónde está la UPQ?",
+    "¿Cuántas horas es el servicio social?",
+    "¿Cuál es la capital de Francia?",
+]
 
 
-def mostrar_mensaje(texto):
-    """Dibuja un mensaje como recuadro gris. Se escapa el texto para que el HTML del usuario no se ejecute."""
-    parrafos = html.escape(texto).replace("\n", "<br>")
-    st.markdown(f'<div class="mensaje">{parrafos}</div>', unsafe_allow_html=True)
+def mostrar_mensaje(rol, texto):
+    """Dibuja un mensaje con los componentes de chat de Streamlit (se adaptan al tema claro u oscuro).
+
+    El signo $ se escapa porque Streamlit lo tomaría como fórmula matemática (los costos
+    llevan $). Streamlit no ejecuta HTML en estos textos, así que lo que escriba el usuario
+    no puede romper la página.
+    """
+    avatar = "🎓" if rol == "bot" else None
+    with st.chat_message("assistant" if rol == "bot" else "user", avatar=avatar):
+        st.markdown(texto.replace("$", "\\$"))
 
 
 st.set_page_config(page_title="Asistente Virtual UPQ", page_icon="🎓")
-st.markdown(ESTILO, unsafe_allow_html=True)
-st.title("Asistente Virtual UPQ")
+st.title("🎓 Asistente Virtual UPQ")
+st.caption("Preguntas frecuentes sobre la Universidad Politécnica de Querétaro, con información oficial.")
 
-modelo, vectorizador, _ = cargar_modelo()
+modelo = cargar_modelo()
 if modelo is None:
     st.error(
-        "No encontré un modelo en `models/`. Entrena el modelo (notebook) o crea uno "
-        "provisional con `python borrador_modelo.py`."
+        "No encontré `models/modelo.pkl`. Entrena el modelo corriendo el notebook "
+        "`notebooks/chatbot_upq.ipynb` (ver el README)."
     )
     st.stop()
 respuestas = cargar_respuestas()
-
-# Barra lateral: solo el umbral. Moverlo permite mostrar en la defensa qué pasa si sube o baja.
-with st.sidebar:
-    valor_actual = st.session_state.get("umbral", UMBRAL)
-    umbral = st.slider(f"Umbral de confianza ({valor_actual:.2f})", 0.0, 1.0, UMBRAL, 0.01, key="umbral")
+if respuestas is None:
+    st.error("No encontré `data/corpus.csv`. Genéralo con `python -m src.generar_corpus` (ver el README).")
+    st.stop()
 
 # El historial vive en st.session_state para no perderse cuando Streamlit vuelve a correr el script.
 if "historial" not in st.session_state:
-    st.session_state.historial = [BIENVENIDA]
+    st.session_state.historial = [{"rol": "bot", "texto": BIENVENIDA}]
 
-pregunta = st.chat_input("Escribe tu pregunta sobre la UPQ...")
-if pregunta:
-    st.session_state.historial.append(pregunta)
-    st.session_state.historial.append(responder(pregunta, modelo, vectorizador, respuestas, umbral))
+# Barra lateral: umbral y ejemplos. Mover el umbral permite mostrar en la defensa qué pasa si
+# sube o baja.
+pregunta_ejemplo = None
+with st.sidebar:
+    st.subheader("Umbral de confianza")
+    umbral = st.slider("Si la confianza del modelo es menor, responde con el fallback", 0.0, 1.0, UMBRAL, 0.01)
+    st.subheader("Prueba preguntar")
+    for ejemplo in EJEMPLOS:
+        if st.button(ejemplo, use_container_width=True):
+            pregunta_ejemplo = ejemplo
+
+pregunta = st.chat_input("Escribe tu pregunta sobre la UPQ...", max_chars=300) or pregunta_ejemplo
+if pregunta and pregunta.strip():
+    respuesta, intencion, confianza = responder(pregunta, modelo, respuestas, umbral)
+    st.session_state.historial.append({"rol": "usuario", "texto": pregunta})
+    st.session_state.historial.append({"rol": "bot", "texto": respuesta})
+    st.session_state.ultima = (intencion, confianza)
+
+# Barra lateral: qué predijo el modelo para la última pregunta (útil para explicar el umbral).
+with st.sidebar:
+    if "ultima" in st.session_state:
+        intencion, confianza = st.session_state.ultima
+        st.subheader("Última pregunta")
+        st.write(f"Intención predicha: `{intencion}`" if intencion else "Sin texto que clasificar")
+        st.write(f"Confianza: {confianza:.2f}")
+        # Se decide con el umbral actual, así que al mover el deslizador este mensaje se actualiza.
+        if intencion == INTENCION_AJENA:
+            st.write("Clasificada como fuera de tema: respondió con el fallback.")
+        elif confianza >= umbral:
+            st.write("Respondería con la respuesta oficial.")
+        else:
+            st.write("Caería en el fallback (confianza menor al umbral).")
 
 for mensaje in st.session_state.historial:
-    mostrar_mensaje(mensaje)
+    mostrar_mensaje(mensaje["rol"], mensaje["texto"])

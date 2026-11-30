@@ -1,8 +1,8 @@
 # `src/` — código compartido
 
 Aquí va el código que usan a la vez el notebook, el entrenamiento y la app, para no
-copiar y pegar la misma lógica en varios lugares. Organización y nombres pendientes
-(ver P9 en [docs/decisiones.md](../docs/decisiones.md)).
+copiar y pegar la misma lógica en varios lugares. El entrenamiento vive en el
+notebook y el código compartido en este paquete.
 
 ## Qué se espera aquí
 
@@ -10,7 +10,6 @@ copiar y pegar la misma lógica en varios lugares. Organización y nombres pendi
 |---|---|
 | Limpieza y normalización del texto: [`limpieza.py`](limpieza.py) | entrenamiento y `app.py` |
 | Unión de `data/intenciones/` en `data/corpus.csv` y validación de reglas: [`generar_corpus.py`](generar_corpus.py) | quien edite el corpus |
-| Construcción y entrenamiento del modelo (TF-IDF + clasificador) | entrenamiento y notebook |
 
 ## Limpieza del texto
 

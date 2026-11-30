@@ -1,6 +1,6 @@
 # `notebooks/` — ciclo de vida del modelo
 
-Aquí va el notebook `.ipynb` documentado que pide la tarea (nombre pendiente).
+Aquí va el notebook `.ipynb` documentado que pide la tarea (`chatbot_upq.ipynb`).
 
 ## Qué debe mostrar el notebook
 

@@ -23,6 +23,9 @@ def quitar_acentos(texto):
 
     La ñ se conserva porque cambia el significado de la palabra ("año" no es "ano").
     """
+    # NFC junta las letras con su acento ("n" + "~" -> "ñ"). Sin esto, un texto que llega descompuesto
+    # (por ejemplo, copiado de un PDF o escrito en macOS) perdería la ñ.
+    texto = unicodedata.normalize("NFC", texto)
     letras = []
     for letra in texto:
         if letra == "ñ":

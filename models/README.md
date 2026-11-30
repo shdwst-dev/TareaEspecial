@@ -4,7 +4,8 @@ Aquí se guardan los archivos que produce el entrenamiento y que carga `app.py`.
 La tarea los pide como entregables (por ejemplo `modelo.pkl` y `vectorizador.pkl`),
 así que **sí se suben al repositorio**.
 
-Nombres y formato pendientes (ver P8 en [docs/decisiones.md](../docs/decisiones.md)).
+Es un solo archivo, `modelo.pkl`: un `Pipeline` de scikit-learn (TF-IDF + clasificador) guardado
+con `joblib` (ver D12 en [docs/decisiones.md](../docs/decisiones.md)).
 
 ## Reglas
 

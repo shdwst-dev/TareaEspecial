@@ -55,16 +55,16 @@ indican quién es responsable de que cada parte quede terminada.
 
 ## Checklist de entrega
 
-- [ ] Repositorio en GitHub con permiso de lectura para el profesor (público o con acceso).
-- [ ] `requirements.txt` con versiones fijadas que replican el entorno.
-- [ ] `README.md` con pasos para instalar, entrenar y levantar la interfaz, probado en limpio.
-- [ ] Notebook `.ipynb` documentado: carga del CSV, limpieza, TF-IDF y comparativa de dos
+- [x] Repositorio en GitHub con permiso de lectura para el profesor (público o con acceso).
+- [x] `requirements.txt` con versiones fijadas que replican el entorno.
+- [x] `README.md` con pasos para instalar, entrenar y levantar la interfaz, probado en limpio.
+- [x] Notebook `.ipynb` documentado: carga del CSV, limpieza, TF-IDF y comparativa de dos
       algoritmos con matrices de confusión y F1-score.
-- [ ] Archivos del modelo entrenado en `models/` (ej. `modelo.pkl`, `vectorizador.pkl`).
-- [ ] `app.py` en Streamlit: solo carga el modelo, recibe el input, aplica el *fallback* y responde.
-- [ ] `data/corpus.csv` final con columnas de texto, intención y respuesta oficial.
+- [x] Archivos del modelo entrenado en `models/` (ej. `modelo.pkl`, `vectorizador.pkl`).
+- [x] `app.py` en Streamlit: solo carga el modelo, recibe el input, aplica el *fallback* y responde.
+- [x] `data/corpus.csv` final con columnas de texto, intención y respuesta oficial.
 - [ ] Sección "Equipo" del README con los 4 integrantes y sus nombres completos.
-- [ ] Liga entregada en Classroom mencionando a todos los integrantes.
+- [x] Liga entregada en Classroom mencionando a todos los integrantes.
 
 ## Preparación para la defensa
 
