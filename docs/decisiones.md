@@ -21,6 +21,8 @@ Cuando se tome una decisión pendiente, muévanla a "Decididas" con la fecha y e
 | D10 | Algoritmos a comparar (antes P4) | **Regresión Logística** (`C=10`) y **Naive Bayes multinomial** (`alpha=0.1`) | 2026-11-29 | Los dos son estándar para texto y tienen `predict_proba`, que necesita el *fallback*. Con `C=1` la Regresión Logística daba probabilidades muy bajas aunque acertara. |
 | D11 | Procedimiento de evaluación (antes P5) | Una sola partición **80/20 estratificada** con `random_state=42`, la misma para los dos modelos; se compara con F1 macro | 2026-11-29 | Es simple y justa para ambos. Con ~7 preguntas por intención en prueba el resultado varía según la partición; la validación cruzada queda como mejora. |
 | D12 | Archivos del modelo (antes P8) | Un solo `Pipeline` (TF-IDF + clasificador) en `models/modelo.pkl`, guardado con `joblib`. La app toma las respuestas de `data/corpus.csv` | 2026-11-29 | Un solo archivo evita que el vectorizador y el modelo queden desfasados, y `app.py` ya lo carga así. Resultado en prueba: Regresión Logística F1 macro 0.881, Naive Bayes 0.825; se guardó Regresión Logística. Entrenado con scikit-learn 1.9.1. |
+| D13 | Criterio para elegir el modelo (antes P6) | **Mayor F1 macro en el conjunto de prueba**; la Regresión Logística, 0.881 contra 0.825 de Naive Bayes | 2026-11-30 | La Regresión Logística también gana en accuracy, precisión macro y recall macro. Naive Bayes da probabilidades demasiado altas incluso cuando se equivoca o la pregunta es de otro tema, así que sirve peor para el *fallback*. Evaluación en el notebook, secciones 6 y 7. |
+| D14 | Fallback (antes P7) | Confianza = **probabilidad máxima** de `predict_proba`; **umbral 0.4** (constante `UMBRAL` en `app.py`) | 2026-11-30 | Con 0.4 la Regresión Logística responde 80.6 % de las preguntas de prueba (acierta 92.3 % de las que responde) y rechaza 87.5 % de 8 preguntas fuera de tema. Con 0.3 rechazaba solo 50 %; con 0.5 responde 71 %. Son pocas preguntas fuera de tema (cada una vale 12.5 puntos), así que hay que repetir la medición con el corpus final. Mensaje de *fallback*: sugiere los temas y da el conmutador y el correo oficiales. |
 
 ## Pendientes
 
@@ -31,16 +33,6 @@ Opciones a combinar: minúsculas · quitar acentos · quitar signos de puntuaci�
   librería (por ejemplo NLTK), y agregarla a `requirements.txt`.
 - Quitar *stopwords* puede borrar palabras que sí distinguen intenciones ("cuándo", "dónde").
   Conviene probar con y sin.
-
-### P6 · Criterio para elegir el modelo final
-Ej.: mayor F1 *macro* en prueba; en empate, el que dé mejor confianza para el *fallback* o el
-más fácil de explicar.
-
-### P7 · Fallback
-- Medida de confianza: probabilidad máxima, margen entre las dos mejores, etc. (depende de P4).
-- Cómo elegir el umbral: probar con preguntas fuera de tema y con preguntas válidas que el
-  modelo no vio, y buscar el valor que separe mejor ambos grupos.
-- Texto del mensaje de *fallback* (ej. sugerir temas disponibles o un contacto oficial).
 
 ### P9 · Dónde vive el código de entrenamiento
 Solo en el notebook, en un script de entrenamiento, o en `src/` usado por ambos. Lo
