@@ -17,6 +17,10 @@ Cuando se tome una decisión pendiente, muévanla a "Decididas" con la fecha y e
 | D6 | Intenciones de conversación (antes P12) | **Sí**: `saludo`, `despedida`, `agradecimiento` | 2026-11-29 | El chat se siente natural ("hola", "gracias") y esos mensajes no caen en el *fallback*. Su fuente es `interno` porque no son información oficial. |
 | D7 | Columna `fuente` (antes P13) | **Sí**, como cuarta columna del corpus | 2026-11-29 | Hace evidente que cada respuesta sale de información real de la UPQ (corpus = 15 % de la rúbrica). |
 | D8 | Origen del corpus | Dataset base (respuestas y fuentes) + **solo preguntas** del dataset grande, revisadas a mano | 2026-11-29 | Con 20 variantes por intención el modelo generaliza poco: entrenado con la base y probado con preguntas del dataset grande acertó 62 %. Con las preguntas agregadas, el F1 macro en validación cruzada (5 particiones, LinearSVC) subió de 0.73 a 0.79. Las respuestas del dataset grande no se usaron: hay decenas por intención, muchas evasivas y sin fuente. Detalle en [data/README.md](../data/README.md). |
+| D9 | Configuración de TF-IDF (antes P3) | Pedazos de **2 a 5 caracteres** dentro de cada palabra (`analyzer="char_wb"`, `ngram_range=(2, 5)`, `sublinear_tf=True`) | 2026-11-29 | Aguantan faltas de ortografía y abreviaturas ("ke dia", "meca"). En el notebook, con Regresión Logística y la misma partición, el F1 macro fue 0.74 con palabras y 0.84 con caracteres. |
+| D10 | Algoritmos a comparar (antes P4) | **Regresión Logística** (`C=10`) y **Naive Bayes multinomial** (`alpha=0.1`) | 2026-11-29 | Los dos son estándar para texto y tienen `predict_proba`, que necesita el *fallback*. Con `C=1` la Regresión Logística daba probabilidades muy bajas aunque acertara. |
+| D11 | Procedimiento de evaluación (antes P5) | Una sola partición **80/20 estratificada** con `random_state=42`, la misma para los dos modelos; se compara con F1 macro | 2026-11-29 | Es simple y justa para ambos. Con ~7 preguntas por intención en prueba el resultado varía según la partición; la validación cruzada queda como mejora. |
+| D12 | Archivos del modelo (antes P8) | Un solo `Pipeline` (TF-IDF + clasificador) en `models/modelo.pkl`, guardado con `joblib`. La app toma las respuestas de `data/corpus.csv` | 2026-11-29 | Un solo archivo evita que el vectorizador y el modelo queden desfasados, y `app.py` ya lo carga así. Resultado en prueba: Regresión Logística F1 macro 0.885, Naive Bayes 0.869; se guardó Regresión Logística. Entrenado con scikit-learn 1.9.1. |
 
 ## Pendientes
 
@@ -28,26 +32,6 @@ Opciones a combinar: minúsculas · quitar acentos · quitar signos de puntuaci�
 - Quitar *stopwords* puede borrar palabras que sí distinguen intenciones ("cuándo", "dónde").
   Conviene probar con y sin.
 
-### P3 · Configuración de TF-IDF
-- Unidades: palabras sueltas, pares de palabras (`ngram_range=(1, 2)`) o n-gramas de
-  caracteres (aguantan mejor las faltas de ortografía).
-- Otros parámetros a considerar: `min_df`, `max_df`, `sublinear_tf`.
-
-### P4 · Algoritmos a comparar (mínimo 2)
-Candidatos: SVM lineal, Regresión Logística, Naive Bayes multinomial o complementario, KNN.
-- Para el *fallback* se necesita una medida de confianza. Regresión Logística y Naive Bayes
-  dan probabilidades (`predict_proba`). `LinearSVC` no; habría que usar `decision_function`
-  o calibrarlo con `CalibratedClassifierCV`. KNN da probabilidades poco finas con pocos vecinos.
-
-### P5 · Procedimiento de evaluación
-Tiene que ser el mismo para los dos algoritmos.
-- Separación entrenamiento/prueba estratificada (proporción por definir, ej. 80/20) con semilla fija.
-- ¿Además validación cruzada? Con ~20 ejemplos por intención el conjunto de prueba es chico
-  (~4 por intención con 80/20) y los resultados varían mucho según la partición.
-- El vectorizador se ajusta solo con entrenamiento (un `Pipeline` lo garantiza).
-- Métricas: F1 por intención y promedio *macro*, precisión, recall, matriz de confusión.
-- Ojo con variantes casi idénticas repartidas entre entrenamiento y prueba: inflan el resultado.
-
 ### P6 · Criterio para elegir el modelo final
 Ej.: mayor F1 *macro* en prueba; en empate, el que dé mejor confianza para el *fallback* o el
 más fácil de explicar.
@@ -57,10 +41,6 @@ más fácil de explicar.
 - Cómo elegir el umbral: probar con preguntas fuera de tema y con preguntas válidas que el
   modelo no vio, y buscar el valor que separe mejor ambos grupos.
 - Texto del mensaje de *fallback* (ej. sugerir temas disponibles o un contacto oficial).
-
-### P8 · Archivos del modelo
-- `modelo.pkl` + `vectorizador.pkl` por separado (como sugiere la tarea) o un solo `Pipeline`.
-- `joblib` o `pickle`.
 
 ### P9 · Dónde vive el código de entrenamiento
 Solo en el notebook, en un script de entrenamiento, o en `src/` usado por ambos. Lo
