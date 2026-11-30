@@ -37,7 +37,7 @@ ARCHIVO_CORPUS = RAIZ / "data" / "corpus.csv"
 # el slider de la barra lateral, que permite moverlo en vivo durante la defensa. Con 19 intenciones la
 # probabilidad se reparte mucho: con el modelo provisional "hola" sale con ~0.38 y una
 # pregunta fuera de tema ("capital de Francia") con ~0.18, por eso 0.5 era demasiado alto.
-UMBRAL = 0.3
+UMBRAL = 0.4
 
 # Archivos del modelo, en orden de preferencia (formato pendiente, ver P8 en docs/decisiones.md):
 #   a) modelo.pkl + vectorizador.pkl  -> clasificador y TF-IDF guardados por separado
